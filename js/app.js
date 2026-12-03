@@ -6,9 +6,37 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'yakurekiShinkiyaku.headings.v1';
   var THEME_KEY = 'yakurekiShinkiyaku.theme.v1';
-  var TEMPLATE_URL = 'data/template.html';
+  var VERSION_KEY = 'yakurekiShinkiyaku.version.v1';
+
+  // 版の切り替え。頻用版はこれまでのテンプレート(Googleドキュメントの書き出し)、
+  // 添付文書版は添付文書XMLに基づいて一括作成した薬歴(別リポジトリの
+  // scripts/build_app_template.py で作成。手で直さない)。
+  var VERSIONS = {
+    freq: {
+      label: '頻用版',
+      templateUrl: 'data/template.html',
+      furiganaUrl: null,
+      storageKey: 'yakurekiShinkiyaku.headings.v1'
+    },
+    xml: {
+      label: '添付文書版',
+      templateUrl: 'data/template_xml.html',
+      furiganaUrl: 'data/furigana_xml.json',
+      // 約3.6MBあり、ブラウザの保存容量(約5MB)を超えるおそれがあるため保存しない
+      storageKey: null
+    }
+  };
+
+  var currentVersion = 'freq';
+  try {
+    var savedVersion = localStorage.getItem(VERSION_KEY);
+    if (savedVersion && VERSIONS[savedVersion]) currentVersion = savedVersion;
+  } catch (err) { /* ignore */ }
+
+  function versionConf() {
+    return VERSIONS[currentVersion];
+  }
 
   var state = {
     headings: [],
@@ -19,8 +47,9 @@
   };
 
   function loadFromStorage() {
+    if (!versionConf().storageKey) return null;
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(versionConf().storageKey);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return null;
@@ -32,8 +61,9 @@
   }
 
   function saveToStorage(headings) {
+    if (!versionConf().storageKey) return true;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(headings));
+      localStorage.setItem(versionConf().storageKey, JSON.stringify(headings));
       return true;
     } catch (err) {
       return false;
@@ -316,7 +346,8 @@
     }
 
     var filtered = state.drugList.filter(function (d) {
-      if (query && !matchesQuery(d.bareName, query)) return false;
+      // 漢字で始まる薬品名(漢方など)は、読み(ふりがな)でも検索できるようにする。
+      if (query && !matchesQuery(d.bareName, query) && !matchesQuery(DrugHeadings.sortKeyFor(d.bareName), query)) return false;
       if (state.rowFilter && DrugHeadings.kanaRowFor(d.bareName) !== state.rowFilter) return false;
       return true;
     });
@@ -475,29 +506,71 @@
   window.__testImportHtml = importHtml;
 
   // 全端末で同じ内容を見られるよう、まずリポジトリに同梱された共有テンプレート
-  // (data/template.html)を自動取得する。取得できない場合(オフライン・file://で
+  // (版ごとのHTML)を自動取得する。取得できない場合(オフライン・file://で
   // 直接開いた場合など)のみ、以前ブラウザに保存された内容にフォールバックする。
-  (function restoreOnLoad() {
-    fetch(TEMPLATE_URL, { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then(function (html) {
-        importHtml(html, '共有テンプレート', { silentSuccess: true });
-      })
-      .catch(function () {
-        var restored = loadFromStorage();
-        if (restored && restored.length) {
-          state.headings = restored;
-          state.drugList = DrugHeadings.buildDrugList(restored);
-          setStatus('共有テンプレートを取得できなかったため、このブラウザに保存されていた内容を復元しました(薬品' + state.drugList.length + '件)。', 'error');
-        } else {
-          setStatus('共有テンプレートを取得できませんでした。オフラインの場合は接続を確認するか、下の「更新」からHTMLファイルを取り込んでください。', 'error');
-        }
-        buildKanaNav();
-        render();
-        renderDetailPane();
-      });
-  })();
+  var versionToggleEl = document.getElementById('versionToggle');
+  var loadSeq = 0;
+
+  function updateVersionButtons() {
+    var btns = versionToggleEl.querySelectorAll('.version-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].dataset.version === currentVersion;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function fetchFurigana(url) {
+    if (!url) return Promise.resolve({});
+    return fetch(url, { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : {}; })
+      .catch(function () { return {}; });
+  }
+
+  function loadVersion() {
+    var conf = versionConf();
+    var seq = ++loadSeq;
+    updateVersionButtons();
+    setStatus(conf.label + 'を読み込んでいます…', null);
+    fetchFurigana(conf.furiganaUrl).then(function (furi) {
+      if (seq !== loadSeq) return;
+      DrugHeadings.setExtraFurigana(furi);
+      return fetch(conf.templateUrl, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (html) {
+          if (seq !== loadSeq) return;
+          importHtml(html, conf.label, { silentSuccess: true });
+        })
+        .catch(function () {
+          if (seq !== loadSeq) return;
+          var restored = loadFromStorage();
+          state.selectedName = null;
+          if (restored && restored.length) {
+            state.headings = restored;
+            state.drugList = DrugHeadings.buildDrugList(restored);
+            setStatus(conf.label + 'を取得できなかったため、このブラウザに保存されていた内容を復元しました(薬品' + state.drugList.length + '件)。', 'error');
+          } else {
+            state.headings = [];
+            state.drugList = [];
+            setStatus(conf.label + 'を取得できませんでした。接続を確認してください。', 'error');
+          }
+          buildKanaNav();
+          render();
+          renderDetailPane();
+        });
+    });
+  }
+
+  versionToggleEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('.version-btn');
+    if (!btn || btn.dataset.version === currentVersion || !VERSIONS[btn.dataset.version]) return;
+    currentVersion = btn.dataset.version;
+    try { localStorage.setItem(VERSION_KEY, currentVersion); } catch (err) { /* ignore */ }
+    loadVersion();
+  });
+
+  loadVersion();
 })();

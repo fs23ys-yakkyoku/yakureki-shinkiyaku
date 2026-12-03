@@ -45,8 +45,15 @@
     return KANJI_RE.test(bareName) && !KANA_RE.test(bareName);
   }
 
+  // 版(頻用版/添付文書版)ごとに読み込む読みの表(添付文書版は data/furigana_xml.json)。
+  var extraFurigana = {};
+
+  function setExtraFurigana(map) {
+    extraFurigana = map || {};
+  }
+
   function sortKeyFor(bareName) {
-    return FURIGANA_OVERRIDES[bareName] || bareName;
+    return FURIGANA_OVERRIDES[bareName] || extraFurigana[bareName] || bareName;
   }
 
   // 一覧の「あ行・か行…」見出し用: ひらがな1文字を五十音の行(あ・か・さ…わ)に
@@ -199,6 +206,7 @@
     isTsumura: isTsumura,
     tsumuraNumberFor: tsumuraNumberFor,
     sortKeyFor: sortKeyFor,
+    setExtraFurigana: setExtraFurigana,
     kanaRowFor: kanaRowFor,
     rowDisplayLabel: rowDisplayLabel,
     detectDrugHeadings: detectDrugHeadings,
