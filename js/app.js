@@ -25,6 +25,14 @@
       furiganaUrl: 'data/furigana_xml.json',
       // 約3.6MBあり、ブラウザの保存容量(約5MB)を超えるおそれがあるため保存しない
       storageKey: null
+    },
+    // 特定薬剤管理指導加算3イ(患者向けRMP資材を用いた指導)の薬歴文。
+    // 薬ごとに「全文」と「短い版(単語登録用・60文字以内)」がある。
+    rmp: {
+      label: 'RMP',
+      templateUrl: 'data/template_rmp.html',
+      furiganaUrl: null,
+      storageKey: 'yakurekiShinkiyaku.headings.rmp.v1'
     }
   };
 
