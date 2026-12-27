@@ -2,8 +2,7 @@
  * ブラウザ実操作によるUIスモークテスト(Playwright)。
  * index.html を file:// で開き、実際のサンプルHTML(薬歴新規.html)を取り込んで
  * あ行・か行見出し付きの薬品名一覧(左)+詳細パネル(右)のマスター・ディテール表示・
- * 検索・選択・コピー・H3用途分岐のブロック分割・ツムラ(漢方)セクション・
- * ダークモードが動作するか確認する。
+ * 検索・選択・コピー・H3用途分岐のブロック分割・ツムラ(漢方)セクションが動作するか確認する。
  *
  * 実行方法: node test/ui-smoke-test.js
  */
@@ -203,17 +202,9 @@ var INDEX_PATH = 'file://' + path.join(__dirname, '..', 'index.html').replace(/\
   await page.waitForTimeout(100);
 
   console.log('');
-  console.log('[9] ダークモード切り替え');
-  var themeBefore = await page.evaluate(function () { return document.documentElement.getAttribute('data-theme'); });
-  await page.locator('#themeToggle').click();
-  var themeAfter = await page.evaluate(function () { return document.documentElement.getAttribute('data-theme'); });
-  console.log('  切り替え前: ' + themeBefore + ' / 切り替え後: ' + themeAfter);
-  check('テーマ切り替えボタンでdata-theme属性が変わる', themeBefore !== themeAfter);
-
+  console.log('[9] リロード');
   await page.reload();
   await page.waitForSelector('.drug-item');
-  var themeAfterReload = await page.evaluate(function () { return document.documentElement.getAttribute('data-theme'); });
-  check('リロードしてもダークモード設定が保持される', themeAfterReload === themeAfter);
   check('リロード後、localStorageから薬品一覧が復元される(file://のためfetchは失敗する想定)',
     await page.locator('.drug-item').count() === 103);
 
@@ -232,7 +223,7 @@ var INDEX_PATH = 'file://' + path.join(__dirname, '..', 'index.html').replace(/\
   await page.mouse.move(0, 0);
   await page.screenshot({ path: path.join(__dirname, 'screenshot-list.png'), fullPage: true });
   console.log('');
-  console.log('スクリーンショット保存: test/screenshot-list.png(ダークモード・マスター詳細表示)');
+  console.log('スクリーンショット保存: test/screenshot-list.png(マスター詳細表示)');
 
   await browser.close();
 

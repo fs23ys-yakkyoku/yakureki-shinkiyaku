@@ -18,40 +18,6 @@
   --radius-lg: 24px;
 }
 
-:root[data-theme="dark"] {
-  --color-bg: #221a26;
-  --color-surface: #2d2331;
-  --color-input-bg: #382b3d;
-  --color-card-bg: #2d2331;
-  --color-border: #4a3a50;
-  --color-text: #f3e8f1;
-  --color-muted: #baa3c1;
-  --color-accent: #7fc29c;
-  --color-accent-soft: #29392f;
-  --color-success: #8fdba8;
-  --color-success-bg: #24382c;
-  --color-error: #f2a0c0;
-  --color-error-bg: #3d2634;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg: #221a26;
-    --color-surface: #2d2331;
-    --color-input-bg: #382b3d;
-    --color-card-bg: #2d2331;
-    --color-border: #4a3a50;
-    --color-text: #f3e8f1;
-    --color-muted: #baa3c1;
-    --color-accent: #7fc29c;
-    --color-accent-soft: #29392f;
-    --color-success: #8fdba8;
-    --color-success-bg: #24382c;
-    --color-error: #f2a0c0;
-    --color-error-bg: #3d2634;
-  }
-}
-
 * {
   box-sizing: border-box;
 }
@@ -136,32 +102,6 @@ body {
 .search-input:focus {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
-}
-
-.theme-toggle {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-input-bg);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  background: var(--color-accent-soft);
-}
-
-.theme-toggle .icon-moon { display: none; }
-:root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
-:root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: none; }
-  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: block; }
 }
 
 .version-toggle {
@@ -321,7 +261,7 @@ body {
 }
 
 /* あ行・か行…見出しの行別パステルカラー(dataviz色分けガイドラインで検証済み、
-   ##S##等のマーカーバッジと同様にライト/ダーク共通の固定色を使う) */
+   ##S##等のマーカーバッジと同様に固定色を使う) */
 .kana-row-header.row-a       { background: #d1445f; }
 .kana-row-header.row-ka      { background: #2f8fd9; }
 .kana-row-header.row-sa      { background: #c66a2a; }
@@ -548,10 +488,9 @@ body {
   display: none;
 }
 
-/* スマホ幅：1段目にアプリ名とダークモードのボタン、2段目に版の切り替えを横いっぱいに置く */
+/* スマホ幅：1段目にアプリ名、2段目に版の切り替えを横いっぱいに置く */
 @media (max-width: 600px) {
   .brand { order: 1; }
-  .theme-toggle { order: 2; }
   .version-toggle { order: 3; flex: 1 1 100%; }
   .version-btn { flex: 1 1 0; }
   .status-message { order: 4; flex-basis: 100%; }
