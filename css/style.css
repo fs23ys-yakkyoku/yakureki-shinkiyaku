@@ -462,6 +462,21 @@ body {
   cursor: not-allowed;
 }
 
+/* EP欄の用法・用量(添付文書の標準用法)の印。画面上だけで、コピーされる文には入らない。 */
+.dosage-mark {
+  background: #fff1a8;
+  color: inherit;
+  border-bottom: 2px solid #e0b400;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.dosage-note {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
 .marker-badge {
   display: inline-block;
   padding: 0.15rem 0.85rem;
