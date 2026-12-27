@@ -74,6 +74,32 @@
   Object.keys(KANA_ROWS).forEach(function (row) {
     KANA_ROWS[row].split('').forEach(function (ch) { CHAR_TO_ROW[ch] = row; });
   });
+  CHAR_TO_ROW['ゔ'] = 'あ'; // ヴィアレブなどの「ヴ」は「う」として扱う
+
+  // 行の中の細かい絞り込み(あ・い・う・え・お…)用: 各行の文字と、
+  // 濁音・半濁音・小さい文字を清音の1文字にまとめる対応表。
+  var ROW_CHARS = {
+    'あ': ['あ', 'い', 'う', 'え', 'お'],
+    'か': ['か', 'き', 'く', 'け', 'こ'],
+    'さ': ['さ', 'し', 'す', 'せ', 'そ'],
+    'た': ['た', 'ち', 'つ', 'て', 'と'],
+    'な': ['な', 'に', 'ぬ', 'ね', 'の'],
+    'は': ['は', 'ひ', 'ふ', 'へ', 'ほ'],
+    'ま': ['ま', 'み', 'む', 'め', 'も'],
+    'や': ['や', 'ゆ', 'よ'],
+    'ら': ['ら', 'り', 'る', 'れ', 'ろ'],
+    'わ': ['わ', 'を', 'ん']
+  };
+  var BASE_CHAR = {};
+  'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
+    .split('').forEach(function (ch) { BASE_CHAR[ch] = ch; });
+  [
+    ['ぁぃぅぇぉ', 'あいうえお'], ['がぎぐげご', 'かきくけこ'], ['ざじずぜぞ', 'さしすせそ'],
+    ['だぢづでど', 'たちつてと'], ['っ', 'つ'], ['ばびぶべぼ', 'はひふへほ'],
+    ['ぱぴぷぺぽ', 'はひふへほ'], ['ゃゅょ', 'やゆよ'], ['ゔ', 'う'], ['ゐゑ', 'いえ']
+  ].forEach(function (pair) {
+    pair[0].split('').forEach(function (ch, i) { BASE_CHAR[ch] = pair[1].charAt(i); });
+  });
 
   function toHiragana(ch) {
     var code = ch.codePointAt(0);
@@ -116,6 +142,21 @@
     if (!key) return null;
     var first = toHiragana(key.charAt(0));
     return CHAR_TO_ROW[first] || null;
+  }
+
+  /**
+   * 薬品名の最初の文字を、行の中の清音1文字(あ・い・う…)にまとめて返す。
+   * 例:「ガスコン」→「か」、「ヴィアレブ」→「う」。ツムラの漢方薬や判定できない場合はnull。
+   */
+  function kanaCharFor(bareName) {
+    if (isTsumura(bareName)) return null;
+    var key = sortKeyFor(bareName);
+    if (!key) return null;
+    return BASE_CHAR[toHiragana(key.charAt(0))] || null;
+  }
+
+  function rowChars(row) {
+    return ROW_CHARS[row] ? ROW_CHARS[row].slice() : [];
   }
 
   function extractBareName(title) {
@@ -208,6 +249,8 @@
     sortKeyFor: sortKeyFor,
     setExtraFurigana: setExtraFurigana,
     kanaRowFor: kanaRowFor,
+    kanaCharFor: kanaCharFor,
+    rowChars: rowChars,
     rowDisplayLabel: rowDisplayLabel,
     detectDrugHeadings: detectDrugHeadings,
     buildDrugList: buildDrugList
