@@ -104,9 +104,11 @@ body {
   outline-offset: 1px;
 }
 
+/* 版の切り替え：一覧の検索欄の下、あ・か・さ…の行ボタンのすぐ上に横いっぱいに置く */
 .version-toggle {
-  flex: none;
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  margin: 0 0 1rem;
   padding: 3px;
   gap: 3px;
   border: 1px solid var(--color-border);
@@ -124,6 +126,7 @@ body {
   color: var(--color-muted);
   background: transparent;
   cursor: pointer;
+  flex: 1 1 0;
 }
 
 .version-btn:hover {
@@ -488,11 +491,9 @@ body {
   display: none;
 }
 
-/* スマホ幅：1段目にアプリ名、2段目に版の切り替えを横いっぱいに置く */
+/* スマホ幅：アプリ名の下に、読み込み状況の表示を横いっぱいに置く */
 @media (max-width: 600px) {
   .brand { order: 1; }
-  .version-toggle { order: 3; flex: 1 1 100%; }
-  .version-btn { flex: 1 1 0; }
   .status-message { order: 4; flex-basis: 100%; }
   .status-message:empty { display: none; }
 }
