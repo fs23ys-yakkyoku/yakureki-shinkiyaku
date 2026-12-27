@@ -104,11 +104,9 @@ body {
   outline-offset: 1px;
 }
 
-/* 版の切り替え：一覧の検索欄の下、あ・か・さ…の行ボタンのすぐ上に横いっぱいに置く */
 .version-toggle {
-  display: flex;
-  width: 100%;
-  margin: 0 0 1rem;
+  flex: none;
+  display: inline-flex;
   padding: 3px;
   gap: 3px;
   border: 1px solid var(--color-border);
@@ -126,7 +124,6 @@ body {
   color: var(--color-muted);
   background: transparent;
   cursor: pointer;
-  flex: 1 1 0;
 }
 
 .version-btn:hover {
@@ -491,9 +488,19 @@ body {
   display: none;
 }
 
-/* スマホ幅：アプリ名の下に、読み込み状況の表示を横いっぱいに置く */
+/* PC・タブレット幅：版の切り替えを右に寄せて、下の一覧（検索欄）と左端をそろえる。
+   一覧の左端 = (画面幅 - 1280px)/2 + 1.25rem。アプリ名の幅を12remに固定し、
+   そこからの差を左の余白にする（画面が狭いときは余白0で、アプリ名のすぐ右）。 */
+@media (min-width: 601px) {
+  .brand { flex: none; min-width: 12rem; }
+  .version-toggle { margin-left: max(0px, calc(50% - 640px + 1.25rem - 12rem - var(--header-gap))); }
+}
+
+/* スマホ幅：1段目にアプリ名、2段目に版の切り替えを横いっぱいに置く */
 @media (max-width: 600px) {
   .brand { order: 1; }
+  .version-toggle { order: 3; flex: 1 1 100%; }
+  .version-btn { flex: 1 1 0; }
   .status-message { order: 4; flex-basis: 100%; }
   .status-message:empty { display: none; }
 }

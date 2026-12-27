@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261227b">
+<link rel="stylesheet" href="css/style.css?v=20261227c">
 </head>
 <body>
 
@@ -21,6 +21,12 @@
     </span>
   </div>
 
+  <div class="version-toggle" id="versionToggle" role="group" aria-label="薬歴の版を切り替え">
+    <button type="button" class="version-btn" data-version="freq" aria-pressed="true">頻用版</button>
+    <button type="button" class="version-btn" data-version="xml" aria-pressed="false">添付文書版</button>
+    <button type="button" class="version-btn" data-version="rmp" aria-pressed="false">RMP</button>
+  </div>
+
   <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
 
 </header>
@@ -28,11 +34,6 @@
 <main class="layout">
   <div class="tree-pane">
     <input type="search" id="searchInput" class="search-input" placeholder="🔍 薬品名を検索…" aria-label="薬品名を検索">
-    <div class="version-toggle" id="versionToggle" role="group" aria-label="薬歴の版を切り替え">
-      <button type="button" class="version-btn" data-version="freq" aria-pressed="true">頻用版</button>
-      <button type="button" class="version-btn" data-version="xml" aria-pressed="false">添付文書版</button>
-      <button type="button" class="version-btn" data-version="rmp" aria-pressed="false">RMP</button>
-    </div>
     <div id="kanaNav" class="kana-nav" role="group" aria-label="行で絞り込み"></div>
     <ul id="headingList" class="heading-list"></ul>
     <p id="emptyMessage" class="empty-message"></p>
