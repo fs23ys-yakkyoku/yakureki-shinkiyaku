@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261227c">
+<link rel="stylesheet" href="css/style.css?v=20261227d">
 </head>
 <body>
 
@@ -35,14 +35,15 @@
   <div class="tree-pane">
     <input type="search" id="searchInput" class="search-input" placeholder="🔍 薬品名を検索…" aria-label="薬品名を検索">
     <div id="kanaNav" class="kana-nav" role="group" aria-label="行で絞り込み"></div>
+    <div id="kanaSubNav" class="kana-nav kana-sub-nav" role="group" aria-label="頭文字で絞り込み" hidden></div>
     <ul id="headingList" class="heading-list"></ul>
     <p id="emptyMessage" class="empty-message"></p>
   </div>
   <aside class="detail-pane" id="detailPane" aria-live="polite"></aside>
 </main>
 
-<script src="js/parser.js?v=20261203"></script>
-<script src="js/drug-headings.js?v=20261203"></script>
-<script src="js/app.js?v=20261227"></script>
+<script src="js/parser.js?v=20261227d"></script>
+<script src="js/drug-headings.js?v=20261227d"></script>
+<script src="js/app.js?v=20261227d"></script>
 </body>
 </html>

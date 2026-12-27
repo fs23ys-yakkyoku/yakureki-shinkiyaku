@@ -50,7 +50,8 @@
     drugList: [],
     selectedName: null,
     filter: '',
-    rowFilter: null
+    rowFilter: null,
+    charFilter: null
   };
 
   function loadFromStorage() {
@@ -81,6 +82,7 @@
   var emptyEl = document.getElementById('emptyMessage');
   var searchInput = document.getElementById('searchInput');
   var kanaNavEl = document.getElementById('kanaNav');
+  var kanaSubNavEl = document.getElementById('kanaSubNav');
   var statusEl = document.getElementById('statusMessage');
   var detailPaneEl = document.getElementById('detailPane');
 
@@ -179,6 +181,46 @@
       if (!present[row]) btn.disabled = true;
       kanaNavEl.appendChild(btn);
     });
+    buildKanaSubNav();
+  }
+
+  // 行ボタン(あ・か…)を選んだときだけ、その行の文字(あ・い・う・え・お…)で
+  // さらに絞り込むボタンを出す。該当薬品が無い文字はグレーアウトする。
+  function buildKanaSubNav() {
+    if (!kanaSubNavEl) return;
+    kanaSubNavEl.innerHTML = '';
+    var chars = state.rowFilter ? DrugHeadings.rowChars(state.rowFilter) : [];
+    if (!chars.length) {
+      kanaSubNavEl.hidden = true;
+      return;
+    }
+    var present = {};
+    state.drugList.forEach(function (d) {
+      var ch = DrugHeadings.kanaCharFor(d.bareName);
+      if (ch) present[ch] = true;
+    });
+    chars.forEach(function (ch) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kana-nav-btn kana-sub-btn ' + (ROW_COLOR_CLASS[state.rowFilter] || '') + (state.charFilter === ch ? ' active' : '');
+      btn.textContent = ch;
+      btn.dataset.char = ch;
+      btn.setAttribute('aria-pressed', state.charFilter === ch ? 'true' : 'false');
+      if (!present[ch]) btn.disabled = true;
+      kanaSubNavEl.appendChild(btn);
+    });
+    kanaSubNavEl.hidden = false;
+  }
+
+  if (kanaSubNavEl) {
+    kanaSubNavEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.kana-sub-btn');
+      if (!btn || btn.disabled) return;
+      var ch = btn.dataset.char;
+      state.charFilter = state.charFilter === ch ? null : ch;
+      buildKanaSubNav();
+      render();
+    });
   }
 
   kanaNavEl.addEventListener('click', function (e) {
@@ -186,6 +228,7 @@
     if (!btn || btn.disabled) return;
     var row = btn.dataset.row;
     state.rowFilter = state.rowFilter === row ? null : row;
+    state.charFilter = null;
     // 検索中に行ボタンを押すと「検索語に一致、かつその行」という分かりにくい絞り込みに
     // なってしまうため、行ボタンを押したら検索語はクリアする(両者は排他的に使う)。
     state.filter = '';
@@ -333,12 +376,15 @@
       // 漢字で始まる薬品名(漢方など)は、読み(ふりがな)でも検索できるようにする。
       if (query && !matchesQuery(d.bareName, query) && !matchesQuery(DrugHeadings.sortKeyFor(d.bareName), query)) return false;
       if (state.rowFilter && DrugHeadings.kanaRowFor(d.bareName) !== state.rowFilter) return false;
+      if (state.charFilter && DrugHeadings.kanaCharFor(d.bareName) !== state.charFilter) return false;
       return true;
     });
 
     if (filtered.length === 0) {
       if (query) {
         emptyEl.textContent = '「' + query + '」に一致する薬品名が見つかりません。';
+      } else if (state.charFilter) {
+        emptyEl.textContent = '「' + state.charFilter + '」で始まる薬品名が見つかりません。';
       } else if (state.rowFilter) {
         emptyEl.textContent = DrugHeadings.rowDisplayLabel(state.rowFilter) + 'に一致する薬品名が見つかりません。';
       } else {
@@ -449,6 +495,7 @@
     // 検索語を入力したら、行ジャンプボタンの絞り込みは解除する(両者は排他的に使う)。
     if (state.rowFilter) {
       state.rowFilter = null;
+      state.charFilter = null;
       buildKanaNav();
     }
     render();
@@ -463,6 +510,7 @@
       state.selectedName = null;
       state.filter = '';
       state.rowFilter = null;
+      state.charFilter = null;
       searchInput.value = '';
       buildKanaNav();
       render();

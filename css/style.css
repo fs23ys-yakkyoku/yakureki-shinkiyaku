@@ -283,6 +283,18 @@ body {
   margin: -0.5rem 0 1rem;
 }
 
+/* 行の中の頭文字(あ・い・う・え・お…)で絞り込むボタン。行ボタンを選んだときだけ出る。 */
+.kana-sub-nav {
+  margin-top: -0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.kana-sub-nav[hidden] {
+  display: none;
+}
+
 .kana-nav-btn {
   flex: none;
   min-width: 2.3rem;
