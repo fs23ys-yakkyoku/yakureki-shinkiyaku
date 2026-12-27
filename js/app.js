@@ -6,7 +6,6 @@
 (function () {
   'use strict';
 
-  var THEME_KEY = 'yakurekiShinkiyaku.theme.v1';
   var VERSION_KEY = 'yakurekiShinkiyaku.version.v1';
 
   // 版の切り替え。頻用版はこれまでのテンプレート(Googleドキュメントの書き出し)、
@@ -84,34 +83,11 @@
   var kanaNavEl = document.getElementById('kanaNav');
   var statusEl = document.getElementById('statusMessage');
   var detailPaneEl = document.getElementById('detailPane');
-  var themeToggleBtn = document.getElementById('themeToggle');
 
   function setStatus(message, kind) {
     statusEl.textContent = message;
     statusEl.className = 'status-message' + (kind ? ' status-' + kind : '');
   }
-
-  function applyTheme(theme) {
-    if (theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-  }
-
-  (function initTheme() {
-    var saved = null;
-    try { saved = localStorage.getItem(THEME_KEY); } catch (err) { saved = null; }
-    if (saved === 'dark' || saved === 'light') applyTheme(saved);
-  })();
-
-  themeToggleBtn.addEventListener('click', function () {
-    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var current = document.documentElement.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
-    var next = current === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* ignore: theme just won't persist */ }
-  });
 
   function escapeHtml(str) {
     return str.replace(/[&<>"']/g, function (c) {
