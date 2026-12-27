@@ -106,14 +106,69 @@
     '##OP##': 'marker-op'
   };
 
+  // EP欄の「薬品名：…」の行のうち、添付文書の標準用法から書いた用法・用量の部分
+  // (1回1錠、1日2回、朝食後、就寝前など)を見つける。患者さんの処方と違うことがあるので、
+  // 画面上だけ色を付けて「処方どおりか確認」と分かるようにする。コピーされる文には影響しない。
+  var DOSE_NUM = '[0-9０-９]+(?:[.．][0-9０-９]+)?(?:[〜~～][0-9０-９]+(?:[.．][0-9０-９]+)?)?';
+  var DOSE_UNIT = '(?:錠|カプセル|包|滴|吸入|噴霧|枚|本|個|cm|ｃｍ|mL|ｍＬ|ml|g|ｇ|mg|ｍｇ|μg|μｇ|単位|プッシュ|パック|袋|瓶|シート|キット|管)';
+  var DOSE_TOKENS = [
+    '1回' + DOSE_NUM + DOSE_UNIT + '(?:ずつ)?',
+    '(?<=回)' + DOSE_NUM + DOSE_UNIT,
+    '1日' + DOSE_NUM + '(?:回|' + DOSE_UNIT + ')',
+    '(?:週|月)' + DOSE_NUM + '回',
+    DOSE_NUM + '(?:日|週|週間|か月|カ月|ヶ月)(?:に|ごと|ごとに|おきに)' + DOSE_NUM + '回',
+    '隔日', '1日おき', '1日数回',
+    '(?:朝|昼|夕)(?:・(?:朝|昼|夕))*(?:食後|食前|食直前|食直後)',
+    '朝夕食後', '朝夕', '毎食(?:後|前|直前|直後)', '食後', '食前', '食直前', '食直後', '食間',
+    '就寝前', '寝る前', '起床時', '空腹時', '発作時'
+  ];
+  var DOSE_TOKEN_RE = new RegExp('(?:' + DOSE_TOKENS.join('|') + ')', 'g');
+  var DOSE_GAP_RE = /^(?:[、・，,\s]|を|と|または|および|及び|や|か|に)*$/;
+  var DOSE_AFTER_SKIP_RE = /^(?:の血糖|すぐ|の服用は|に服用してもかまいません|に服用している場合|を避け|は避け|のカフェイン)/;
+
+  function findDosageSpans(line) {
+    var spans = [];
+    if (!/^[^：]{1,60}：/.test(line)) return spans; // 生活習慣の行(薬品名なし)は対象外
+    var m;
+    DOSE_TOKEN_RE.lastIndex = 0;
+    while ((m = DOSE_TOKEN_RE.exec(line))) {
+      var start = m.index;
+      var end = start + m[0].length;
+      var last = spans[spans.length - 1];
+      if (last && start - last[1] <= 6 && DOSE_GAP_RE.test(line.slice(last[1], start))) {
+        last[1] = end;
+      } else {
+        spans.push([start, end]);
+      }
+    }
+    return spans.filter(function (sp) {
+      return !DOSE_AFTER_SKIP_RE.test(line.slice(sp[1]));
+    });
+  }
+
+  function markDosageHtml(line) {
+    var spans = findDosageSpans(line);
+    if (!spans.length) return escapeHtml(line);
+    var html = '';
+    var pos = 0;
+    spans.forEach(function (sp) {
+      html += escapeHtml(line.slice(pos, sp[0]));
+      html += '<mark class="dosage-mark" title="添付文書の標準用法です。処方どおりか確認してください">' + escapeHtml(line.slice(sp[0], sp[1])) + '</mark>';
+      pos = sp[1];
+    });
+    return html + escapeHtml(line.slice(pos));
+  }
+
   function renderBlockHtml(text) {
+    var inEP = false;
     return text.split('\n').map(function (line) {
       var trimmed = line.trim();
       var markerClass = MARKER_CLASS_MAP[trimmed];
       if (markerClass) {
+        inEP = trimmed === '##EP##';
         return '<span class="marker-badge ' + markerClass + '">' + escapeHtml(trimmed) + '</span>';
       }
-      return escapeHtml(line);
+      return inEP ? markDosageHtml(line) : escapeHtml(line);
     }).join('\n');
   }
 
@@ -353,6 +408,12 @@
       var pre = document.createElement('pre');
       pre.className = 'preview-text';
       pre.innerHTML = renderBlockHtml(b.block);
+      if (pre.querySelector('.dosage-mark')) {
+        var dosageNote = document.createElement('p');
+        dosageNote.className = 'dosage-note';
+        dosageNote.innerHTML = '<mark class="dosage-mark">黄色</mark>の部分は添付文書の標準用法です。処方と違うときは直してから使ってください。';
+        blockWrap.appendChild(dosageNote);
+      }
       blockWrap.appendChild(pre);
 
       detailPaneEl.appendChild(blockWrap);
