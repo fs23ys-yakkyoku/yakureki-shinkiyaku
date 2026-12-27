@@ -124,7 +124,7 @@
   ];
   var DOSE_TOKEN_RE = new RegExp('(?:' + DOSE_TOKENS.join('|') + ')', 'g');
   var DOSE_GAP_RE = /^(?:[、・，,\s]|を|と|または|および|及び|や|か|に)*$/;
-  var DOSE_AFTER_SKIP_RE = /^(?:の血糖|すぐ|の服用は|に服用してもかまいません|に服用している場合|を避け|は避け|のカフェイン)/;
+  var DOSE_AFTER_SKIP_RE = /^(?:の血糖|すぐ|の服用は|に服用してもかまいません|に服用している場合|を避け|は避け|のカフェイン|のお薬|の薬)/;
 
   function findDosageSpans(line) {
     var spans = [];
