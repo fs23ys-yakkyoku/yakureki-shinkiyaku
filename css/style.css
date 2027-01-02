@@ -57,7 +57,7 @@ body {
   display: flex;
   width: 2.6rem;
   height: 2.6rem;
-  border-radius: var(--radius-md);
+  border-radius: 22%; /* icon.svg の角の丸みに合わせる */
   overflow: hidden;
   background: var(--color-accent-soft);
 }
